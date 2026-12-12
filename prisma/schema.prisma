@@ -1,0 +1,242 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProductStatus {
+  AVAILABLE
+  SOLD
+}
+
+enum PaymentMethod {
+  QRIS
+  DANA
+  OVO
+  GOPAY
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  avatarUrl    String?
+  lastActiveAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  products      Product[]
+  addresses     Address[]
+  cartItems     CartItem[]
+  favorites     Favorite[]
+  vouchers      UserVoucher[]
+  purchases     Order[]        @relation("Buyer")
+  sales         Order[]        @relation("Seller")
+  buyerChats    Conversation[] @relation("BuyerChats")
+  sellerChats   Conversation[] @relation("SellerChats")
+  messages      Message[]
+  following     Follow[]       @relation("Follower")
+  followers     Follow[]       @relation("Following")
+  reports       Report[]
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  products Product[]
+}
+
+model Product {
+  id          Int           @id @default(autoincrement())
+  sellerId    Int
+  categoryId  Int
+  name        String
+  subcategory String?
+  description String
+  price       Int // rupiah
+  city        String
+  latitude    Float?
+  longitude   Float?
+  tags        String[]
+  imageUrls   String[]
+  status      ProductStatus @default(AVAILABLE)
+  createdAt   DateTime      @default(now())
+
+  seller     User        @relation(fields: [sellerId], references: [id])
+  category   Category    @relation(fields: [categoryId], references: [id])
+  cartItems  CartItem[]
+  favorites  Favorite[]
+  orderItems OrderItem[]
+  reports    Report[]
+
+  @@index([sellerId])
+  @@index([categoryId])
+}
+
+model Address {
+  id         Int     @id @default(autoincrement())
+  userId     Int
+  firstName  String
+  lastName   String?
+  phone      String
+  email      String
+  title      String?
+  city       String
+  street     String
+  street2    String?
+  zipCode    String?
+  isPersonal Boolean @default(true)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model CartItem {
+  userId    Int
+  productId Int
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([userId, productId])
+}
+
+model Favorite {
+  userId    Int
+  productId Int
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([userId, productId])
+}
+
+model Voucher {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique
+  label     String
+  minSpend  Int
+  discount  Int
+  expiresAt DateTime
+
+  owners UserVoucher[]
+  orders Order[]
+}
+
+model UserVoucher {
+  userId    Int
+  voucherId Int
+  quantity  Int @default(1)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  voucher Voucher @relation(fields: [voucherId], references: [id], onDelete: Cascade)
+
+  @@id([userId, voucherId])
+}
+
+// One order per seller
+model Order {
+  id            Int           @id @default(autoincrement())
+  buyerId       Int
+  sellerId      Int
+  voucherId     Int?
+  status        OrderStatus   @default(PENDING)
+  paymentMethod PaymentMethod
+  total         Int
+  // copied from Address, so later edits don't change old orders
+  shippingName    String
+  shippingPhone   String
+  shippingAddress String
+  createdAt       DateTime @default(now())
+
+  buyer   User        @relation("Buyer", fields: [buyerId], references: [id])
+  seller  User        @relation("Seller", fields: [sellerId], references: [id])
+  voucher Voucher?    @relation(fields: [voucherId], references: [id])
+  items   OrderItem[]
+
+  @@index([buyerId])
+  @@index([sellerId])
+}
+
+model OrderItem {
+  id        Int @id @default(autoincrement())
+  orderId   Int
+  productId Int
+  price     Int // price at the time of purchase
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+  review  Review?
+
+  @@unique([orderId, productId])
+}
+
+model Review {
+  id          Int      @id @default(autoincrement())
+  orderItemId Int      @unique
+  rating      Int
+  comment     String?
+  createdAt   DateTime @default(now())
+
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+}
+
+model Conversation {
+  id       Int @id @default(autoincrement())
+  buyerId  Int
+  sellerId Int
+
+  buyer    User      @relation("BuyerChats", fields: [buyerId], references: [id])
+  seller   User      @relation("SellerChats", fields: [sellerId], references: [id])
+  messages Message[]
+
+  @@unique([buyerId, sellerId])
+}
+
+model Message {
+  id             Int      @id @default(autoincrement())
+  conversationId Int
+  senderId       Int
+  text           String
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id])
+
+  @@index([conversationId, createdAt])
+}
+
+model Follow {
+  followerId  Int
+  followingId Int
+
+  follower  User @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+}
+
+model Report {
+  id         Int      @id @default(autoincrement())
+  reporterId Int
+  productId  Int
+  reason     String
+  createdAt  DateTime @default(now())
+
+  reporter User    @relation(fields: [reporterId], references: [id])
+  product  Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
