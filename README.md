@@ -59,6 +59,15 @@ REST API for Tel-Used, built with NestJS, Prisma 7 and PostgreSQL.
 | `class-validator`, `class-transformer` | Request validation | Installed, not enabled yet |
 | `vitest` | Testing | In use |
 
+These are already listed in `package.json`. To add them to a new Nest project instead:
+
+```bash
+pnpm add @nestjs/config @prisma/client@7 @prisma/adapter-pg@7 pg dotenv @nestjs/jwt bcrypt class-validator class-transformer
+pnpm add -D prisma@7 @types/bcrypt
+```
+
+Keep the `@7` on the Prisma packages, or you may get Prisma 8. If pnpm reports `Ignored build scripts`, run `pnpm approve-builds`.
+
 To enable validation, add this to `src/main.ts` before `app.listen`, and import `ValidationPipe` from `@nestjs/common`:
 
 ```ts
