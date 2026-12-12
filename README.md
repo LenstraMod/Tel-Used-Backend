@@ -46,6 +46,27 @@ REST API for Tel-Used, built with NestJS, Prisma 7 and PostgreSQL.
 
    The API runs at http://localhost:3000.
 
+## Libraries
+
+`pnpm install` installs all of these.
+
+| Library | Used for | Status |
+|---|---|---|
+| `@nestjs/config` | Loading `.env` | In use |
+| `@prisma/client`, `@prisma/adapter-pg` | Database access | In use |
+| `@nestjs/jwt` | Login tokens | Installed, not set up yet |
+| `bcrypt` | Password hashing | Installed, not used yet |
+| `class-validator`, `class-transformer` | Request validation | Installed, not enabled yet |
+| `vitest` | Testing | In use |
+
+To enable validation, add this to `src/main.ts` before `app.listen`, and import `ValidationPipe` from `@nestjs/common`:
+
+```ts
+app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+```
+
+Tests use Vitest, not Jest. Write `vi.fn()` where Jest examples use `jest.fn()`.
+
 ## Changing the database
 
 1. Edit `prisma/schema.prisma`.
