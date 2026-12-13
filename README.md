@@ -112,6 +112,16 @@ Query parameters for `GET /products`, all optional:
 | `lat`, `lng`, `maxDistanceKm` | Distance filter, all three together |
 | `page`, `limit` | Default 1 and 20, `limit` at most 50 |
 
+## Demo data
+
+With the server running on port 3000, this adds two local test accounts and five sample products:
+
+```bash
+node scripts/seed-demo.mjs
+```
+
+The accounts are listed at the top of the script. The photos come from the frontend repo; if yours is not at `../Tel-Used/Tel-Used-Front-End`, set `DEMO_PHOTOS` to its `src/assets` folder. Use it on your own machine only.
+
 ## Changing the database
 
 1. Edit `prisma/schema.prisma`.
