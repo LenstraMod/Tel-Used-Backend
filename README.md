@@ -115,3 +115,9 @@ To use the database in it, add `PrismaModule` to the module's `imports` and inje
 | `pnpm run test` | Unit tests |
 | `pnpm run test:e2e` | End-to-end tests |
 | `pnpm run lint` | Lint the code |
+
+## Notes For Profile
+Yang mengerjakan login: token harus ditandatangani dengan JWT_SECRET dan berisi { sub: user.id }.
+Semua anggota: tambahkan JWT_SECRET ke .env masing-masing, kalau tidak server gagal start.
+"Nama" di tugas: database hanya punya username, jadi itu yang dipakai sebagai nama.
+Foto: disimpan di folder uploads/ pada server. Untuk deploy nanti mungkin perlu dipindah ke penyimpanan cloud.
