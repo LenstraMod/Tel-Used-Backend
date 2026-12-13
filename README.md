@@ -76,6 +76,22 @@ app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
 Tests use Vitest, not Jest. Write `vi.fn()` where Jest examples use `jest.fn()`.
 
+## Products API
+
+| Method | URL | Login | Notes |
+|---|---|---|---|
+| GET | `/categories` | No | For the category dropdown |
+| GET | `/products/mine` | Yes | The logged-in user's products |
+| POST | `/products` | Yes | `multipart/form-data`, 1 to 5 `photos` |
+| PATCH | `/products/:id` | Yes, owner only | Send only what changes. New `photos` replace all old ones |
+| DELETE | `/products/:id` | Yes, owner only | Refused (409) if the product was already ordered |
+
+Fields: `name`, `description`, `price`, `categoryId`, `city` (required), `subcategory`, `latitude`, `longitude`, `tags` (`a,b,c`).
+Photos: JPG, PNG or WEBP, at most 2 MB each, saved in `uploads/` and served at `/uploads/<filename>`.
+
+Login: send `Authorization: Bearer <token>`. The token is a JWT signed with `JWT_SECRET` (add it to `.env`) with `sub` set to the user id.
+Until the login feature exists, get a test token with `node scripts/dev-token.mjs`.
+
 ## Changing the database
 
 1. Edit `prisma/schema.prisma`.
