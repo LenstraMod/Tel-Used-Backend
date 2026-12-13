@@ -132,6 +132,22 @@ To use the database in it, add `PrismaModule` to the module's `imports` and inje
 | `pnpm run test:e2e` | End-to-end tests |
 | `pnpm run lint` | Lint the code |
 
+## Cart and addresses API
+
+All of these need login.
+
+| Method | URL | Body | Notes |
+|---|---|---|---|
+| GET | `/cart` | | Grouped by seller: `{ stores: [{ seller, items }], totalItems }` |
+| POST | `/cart` | `{ "productId": 1 }` | Refuses your own (400) and sold (409) products |
+| DELETE | `/cart/:productId` | | Remove one product |
+| DELETE | `/cart` | `{ "productIds": [1, 2] }` | Remove several |
+| GET | `/addresses` | | Personal address first |
+| POST | `/addresses` | address fields | The first address becomes the personal one |
+| PUT | `/addresses/:id/personal` | | Mark as the personal address |
+
+Address fields: `firstName`, `lastName`, `phone` (8 to 15 digits), `email`, `title`, `city`, `street`, `zipCode` (5 digits), and optionally `street2` and `isPersonal`.
+
 ## Notes For Profile
 Yang mengerjakan login: token harus ditandatangani dengan JWT_SECRET dan berisi { sub: user.id }.
 Semua anggota: tambahkan JWT_SECRET ke .env masing-masing, kalau tidak server gagal start.
