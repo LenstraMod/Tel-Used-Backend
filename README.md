@@ -92,6 +92,26 @@ Photos: JPG, PNG or WEBP, at most 2 MB each, saved in `uploads/` and served at `
 Login: send `Authorization: Bearer <token>`. The token is a JWT signed with `JWT_SECRET` (add it to `.env`) with `sub` set to the user id.
 Until the login feature exists, get a test token with `node scripts/dev-token.mjs`.
 
+### Browse and search
+
+| Method | URL | Login | Notes |
+|---|---|---|---|
+| GET | `/products` | No | Home and Search. Returns `{ items, total, page, limit }`, available products only |
+| GET | `/products/:id` | No | Returns `{ product, similar }`, with seller info |
+
+Query parameters for `GET /products`, all optional:
+
+| Parameter | Meaning |
+|---|---|
+| `q` | Keywords, matched in name, tags, subcategory and description |
+| `sort` | `relevant` (default with `q`) or `newest` |
+| `city`, `categoryId` | Location and category |
+| `tags` | `a,b`: products with at least one of them |
+| `minPrice`, `maxPrice` | Price range in rupiah |
+| `uploadedFrom`, `uploadedTo` | Upload date, such as `2026-12-01` |
+| `lat`, `lng`, `maxDistanceKm` | Distance filter, all three together |
+| `page`, `limit` | Default 1 and 20, `limit` at most 50 |
+
 ## Changing the database
 
 1. Edit `prisma/schema.prisma`.
