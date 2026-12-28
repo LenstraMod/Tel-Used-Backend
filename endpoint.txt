@@ -1,0 +1,51 @@
+TEL-USED BACKEND - API ENDPOINTS
+Base URL : http://localhost:3000
+Login    : "Yes" = send header  Authorization: Bearer <token>
+Source   : controllers in src/ on main (commit 2d64083)
+
+AUTH  (src/auth/auth.controller.ts)
+METHOD  PATH                     LOGIN       SEND / RESULT
+POST    /auth/register           No          username, email, password
+POST    /auth/login              No          email, password -> accessToken
+POST    /auth/logout             Yes         frontend then deletes the token
+
+PROFILE AND STORE  (src/users/)
+GET     /users/me                Yes         your profile
+PATCH   /users/me                Yes         username and/or email
+PUT     /users/me/avatar         Yes         file field "avatar"
+GET     /users/:id/store         No          seller and their products
+GET     /avatars/:file           No          profile photo
+
+PRODUCTS AND CATEGORIES  (src/products/)
+GET     /products                No          list and search
+GET     /products/:id            No          detail and similar products
+GET     /products/mine           Yes         your own products
+POST    /products                Yes         form data, 1 to 5 "photos"
+PATCH   /products/:id            Yes, owner  only the changed fields
+DELETE  /products/:id            Yes, owner  refused if already ordered
+GET     /categories              No          the six categories
+
+Search parameters for GET /products (all optional):
+q, sort (relevant | newest), city, categoryId, tags,
+minPrice, maxPrice, uploadedFrom, uploadedTo,
+lat, lng, maxDistanceKm (all three together), page, limit (max 50)
+
+CART  (src/cart/cart.controller.ts)
+GET     /cart                    Yes         items grouped by seller
+POST    /cart                    Yes         productId
+DELETE  /cart                    Yes         productIds (several)
+DELETE  /cart/:productId         Yes         one item
+
+ADDRESSES  (src/addresses/addresses.controller.ts)
+GET     /addresses               Yes         your addresses
+POST    /addresses               Yes         firstName, lastName, phone, email,
+                                             title, city, street, zipCode,
+                                             street2 (optional),
+                                             isPersonal (optional)
+PUT     /addresses/:id/personal  Yes         set as personal address
+
+OTHER
+GET     /                        No          "Hello World!" (src/app.controller.ts)
+STATIC  /uploads/<filename>      No          product photos (src/main.ts)
+
+Not built yet: checkout/orders, chat, vouchers, favorites, reviews, follows.
